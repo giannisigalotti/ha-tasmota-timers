@@ -25,7 +25,7 @@ stanno nella configurazione di ogni card. Interfaccia in italiano e inglese.
 ## Stato dei passi
 1. Disegno, lettura, modifica di un relè, gruppi in card indipendenti — fatti (0.4.x).
 2. Ancora da fare: "accendi adesso per N minuti" e spegnimento di sicurezza (PulseTime).
-3. Poi: dismettere il meccanismo precedente a campi di testo.
+3. Meccanismo precedente a campi di testo: dismesso in HA il 13/12/2026.
 
 ## Fuori dalla card
 Sospensione per pioggia o altre condizioni: resta un'automazione di HA (non funzionerebbe con HA spento).
@@ -53,3 +53,6 @@ Resta solo "Timer attivi / sospesi" per tutto il dispositivo.
 ## Interfaccia semplice (13/12/2026)
 - Comandi secondari nel menu ⋯; fasce chiuse, se ne apre una alla volta; Salva e Annulla solo se ci sono modifiche.
 - Tastino a occhio per nascondere i relè fermi (sospesi o senza giorni), con il default nell'editor della card.
+
+## Pubblicazione (13/12/2026)
+- Repository pubblico; richiesta di inclusione nell'elenco ufficiale di HACS (hacs/default) con la release 0.4.5.
