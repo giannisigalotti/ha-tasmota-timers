@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Aggiunge la card Tasmota Timers. Relè, nomi, icone e colori si scelgono in ogni card."
+      }
+    },
+    "abort": {
+      "mqtt_required": "Configura prima l'integrazione MQTT.",
+      "single_instance_allowed": "Già configurata."
+    }
+  }
+}

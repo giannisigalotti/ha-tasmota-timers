@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Timer, vista settimana</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#111315}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="max-width:480px;margin:0 auto;min-height:1080px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:10px;background:#111315;color:#eceff1;font-family:system-ui,sans-serif">
+  <h1 style="margin:0;font-size:24px">Timer</h1>
+  <div style="display:flex;padding:3px;border-radius:14px;background:#1d2124">
+    <a href="Main.dc.html" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:14px;background:transparent">Giorno</a>
+    <a href="Settimana.dc.html" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:14px;background:#343b41">Settimana</a>
+  </div>
+  <div style="font-size:13px;color:#aab4bb">Tutta la settimana. La riga chiara è oggi.</div>
+  <sc-for list="{{ zones }}" as="z" hint-placeholder-count="5">
+    <a href="Zona.dc.html" style="display:block;padding:12px 14px;border-radius:16px;background:#1d2124">
+      <span style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+        <span style="flex:none;width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:{{ z.tint }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ z.color }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ z.icon }}"></path></svg></span>
+        <span style="font-size:16px;font-weight:600">{{ z.name }}</span>
+      </span>
+      <sc-for list="{{ z.rows }}" as="r" hint-placeholder-count="7">
+        <span style="display:flex;align-items:center;gap:8px;height:14px;border-radius:4px;background:{{ r.hl }}">
+          <span style="width:12px;font-size:10px;color:#aab4bb;text-align:center">{{ r.l }}</span>
+          <span style="flex:1;display:block;position:relative;height:8px;border-radius:4px;background:#2c3237">
+            <sc-for list="{{ r.bands }}" as="b" hint-placeholder-count="1"><span style="position:absolute;top:0;bottom:0;left:{{ b.left }};width:{{ b.width }};min-width:5px;border-radius:4px;background:{{ z.color }}"></span></sc-for>
+            <sc-for list="{{ r.dots }}" as="p" hint-placeholder-count="1"><span style="position:absolute;top:0;left:{{ p.left }};margin-left:-4px;width:4px;height:4px;border-radius:4px;border:2px solid {{ z.color }};background:{{ p.fill }}"></span></sc-for>
+          </span>
+        </span>
+      </sc-for>
+      <span style="display:block;padding-left:20px"><span style="display:flex;justify-content:space-between;font-size:10px;color:#8d989f"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></span></span>
+    </a>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ALL = '1111111';
+    const min = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+    const drop = 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z';
+    const bulb = 'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z';
+    const power = 'M12 3v9M6.3 7a8 8 0 1 0 11.4 0';
+    const blue = ['#4fb3ff', '#10293d'], yellow = ['#ffc857', '#3a2c10'], green = ['#6fd39a', '#12301f'];
+    const devices = [
+      { name: 'Prato', c: blue, icon: drop, items: [['09:00', 60, '1010100'], ['17:30', 30, '0000001']] },
+      { name: 'Retro', c: blue, icon: drop, items: [['10:20', 5, '1001001'], ['16:30', 10, '1001001']] },
+      { name: 'Luci giardino', c: yellow, icon: bulb, items: [['17:00', 360, ALL]] },
+      { name: 'Faretti piscina', c: yellow, icon: bulb, items: [['19:00', 'on', '0000110'], ['23:30', 'off', ALL]] },
+      { name: 'Pompa piscina', c: green, icon: power, items: [['10:00', 120, ALL], ['15:00', 120, '0000011']] }
+    ];
+    const pct = (m) => (m / 1440 * 100) + '%';
+    const dayBar = (dev, day) => {
+      const it = dev.items.filter((x) => x[2][day] === '1');
+      return {
+        bands: it.filter((x) => typeof x[1] === 'number').map((x) => ({ left: pct(min(x[0])), width: pct(x[1]) })),
+        dots: it.filter((x) => typeof x[1] !== 'number').map((x) => ({ left: pct(min(x[0])), fill: x[1] === 'on' ? dev.c[0] : '#1d2124' })),
+        list: it
+      };
+    };
+    return {
+      zones: devices.map((dev) => ({ name: dev.name, color: dev.c[0], tint: dev.c[1], icon: dev.icon,
+        rows: ['L','M','M','G','V','S','D'].map((l, i) => ({ l, hl: i === 6 ? '#343b41' : 'transparent', ...dayBar(dev, i) })) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Timer Tasmota, un dispositivo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#111315}
+a{color:#8fcdff}a:hover{color:#b8deff}
+</style>
+</helmet>
+<div style="max-width:480px;margin:0 auto;min-height:1120px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;background:#111315;color:#eceff1;font-family:system-ui,sans-serif">
+  <a href="Main.dc.html" style="display:flex;align-items:center;min-height:44px;font-size:15px">&lsaquo; Tutti i dispositivi</a>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+    <h1 style="margin:0;font-size:24px">Luci giardino</h1>
+    <button aria-label="Timer attivi" onClick="{{ toggleAll }}" style="min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #3a4147;background:{{ allBg }};color:{{ allFg }};font-size:14px">{{ allLabel }}</button>
+  </div>
+  <div style="display:flex;gap:6px">
+    <sc-for list="{{ outputs }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="flex:1;min-height:44px;border-radius:12px;border:1px solid #3a4147;background:{{ o.bg }};color:#eceff1;font-size:14px">{{ o.l }}</button></sc-for>
+  </div>
+  <div style="font-size:13px;color:#aab4bb">{{ status }}</div>
+  <sc-for list="{{ slots }}" as="s" hint-placeholder-count="2">
+    <div style="padding:14px;border-radius:16px;background:#1d2124;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-weight:600">{{ s.title }}</span>
+        <button onClick="{{ s.remove }}" style="min-height:44px;padding:0 10px;border:0;background:transparent;color:#ff9d8a;font-size:14px">Elimina</button>
+      </div>
+      <div style="display:flex;gap:6px">
+        <sc-for list="{{ s.modes }}" as="m" hint-placeholder-count="3"><button onClick="{{ m.pick }}" style="flex:1;min-height:44px;border-radius:10px;border:1px solid #3a4147;background:{{ m.bg }};color:{{ m.fg }};font-size:14px">{{ m.l }}</button></sc-for>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="color:#aab4bb;font-size:14px">{{ s.startLabel }}</span>
+        <span style="display:flex;align-items:center;gap:10px">
+          <button aria-label="Inizio prima" onClick="{{ s.startDown }}" style="width:44px;height:44px;border-radius:22px;border:1px solid #3a4147;background:transparent;color:#eceff1;font-size:20px">&minus;</button>
+          <span style="min-width:72px;text-align:center;font-size:24px;font-weight:600">{{ s.start }}</span>
+          <button aria-label="Inizio dopo" onClick="{{ s.startUp }}" style="width:44px;height:44px;border-radius:22px;border:1px solid #3a4147;background:transparent;color:#eceff1;font-size:20px">+</button>
+        </span>
+      </div>
+      <sc-if value="{{ s.isBand }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="color:#aab4bb;font-size:14px">Durata</span>
+        <span style="display:flex;align-items:center;gap:10px">
+          <button aria-label="Durata minore" onClick="{{ s.durDown }}" style="width:44px;height:44px;border-radius:22px;border:1px solid #3a4147;background:transparent;color:#eceff1;font-size:20px">&minus;</button>
+          <span style="min-width:72px;text-align:center;font-size:24px;font-weight:600">{{ s.dur }}</span>
+          <button aria-label="Durata maggiore" onClick="{{ s.durUp }}" style="width:44px;height:44px;border-radius:22px;border:1px solid #3a4147;background:transparent;color:#eceff1;font-size:20px">+</button>
+        </span>
+      </div>
+      </sc-if>
+      <sc-if value="{{ s.isSingle }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;gap:6px"><sc-for list="{{ s.acts }}" as="a" hint-placeholder-count="2"><button onClick="{{ a.pick }}" style="flex:1;min-height:44px;border-radius:10px;border:1px solid #3a4147;background:{{ a.bg }};color:{{ a.fg }};font-size:14px">{{ a.l }}</button></sc-for></div>
+      </sc-if>
+      <div style="display:flex;justify-content:space-between;gap:4px">
+        <sc-for list="{{ s.days }}" as="d" hint-placeholder-count="7"><button aria-label="{{ d.name }}" onClick="{{ d.pick }}" style="flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid #3a4147;background:{{ d.bg }};color:{{ d.fg }};font-size:14px;font-weight:600;padding:0">{{ d.l }}</button></sc-for>
+      </div>
+    </div>
+  </sc-for>
+  <div style="display:flex;gap:8px">
+    <button onClick="{{ add }}" style="flex:1;min-height:48px;border-radius:14px;border:1px dashed #56616a;background:transparent;color:#eceff1;font-size:15px">+ Fascia</button>
+    <button onClick="{{ addSingle }}" style="flex:1;min-height:48px;border-radius:14px;border:1px dashed #56616a;background:transparent;color:#eceff1;font-size:15px">+ Azione singola</button>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:#1d2124">
+    <span style="font-size:14px">Spegnimento di sicurezza<span style="display:block;font-size:12px;color:#aab4bb">Mai acceso per più di 8 ore</span></span>
+    <button aria-label="Spegnimento di sicurezza" onClick="{{ toggleSafe }}" style="min-height:44px;min-width:72px;border-radius:22px;border:1px solid #3a4147;background:{{ safeBg }};color:{{ safeFg }};font-size:14px">{{ safeLabel }}</button>
+  </div>
+  <button onClick="{{ now }}" style="min-height:48px;border-radius:14px;border:1px solid #4fb3ff;background:transparent;color:#8fcdff;font-size:15px">{{ nowLabel }}</button>
+  <button onClick="{{ save }}" style="min-height:52px;border-radius:14px;border:0;background:#4fb3ff;color:#06213a;font-size:16px;font-weight:700">Salva nel relè</button>
+  <div style="font-size:12px;color:#8d989f;text-align:center">Bozza: niente viene inviato ai dispositivi.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+  state = { status: 'Letto dal relè', running: false, slots: [
+    { id: 1, kind: 'band', mode: 2, start: 1020, off: -20, dur: 360, days: '1111111', on: 1 },
+    { id: 2, kind: 'single', mode: 0, start: 1410, off: 0, dur: 0, days: '0000110', on: 0 }
+  ], all: true, safe: true, out: 0 };
+  edit(id, patch) {
+    this.setState({ status: 'Modifiche non ancora salvate', slots: this.state.slots.map((s) => s.id === id ? { ...s, ...patch } : s) });
+  }
+  renderVals() {
+    const L = ['L','M','M','G','V','S','D'];
+    const N = ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+    const hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    const slots = this.state.slots.map((s, n) => ({
+      title: s.kind === 'band' ? 'Fascia' : 'Azione singola',
+      isBand: s.kind === 'band',
+      isSingle: s.kind === 'single',
+      acts: ['Spegni', 'Accendi'].map((l, i) => ({ l, bg: s.on === i ? '#ffc857' : 'transparent', fg: s.on === i ? '#2a1e00' : '#eceff1', pick: () => this.edit(s.id, { on: i }) })),
+      startLabel: s.mode === 0 ? 'Ora' : 'Scarto, minuti',
+      start: s.mode === 0 ? hm(s.start) : (s.off > 0 ? '+' : '') + s.off,
+      dur: s.dur >= 60 ? Math.floor(s.dur / 60) + 'h' + (s.dur % 60 ? ' ' + (s.dur % 60) : '') : s.dur + "'",
+      startDown: () => this.edit(s.id, s.mode === 0 ? { start: (s.start + 1430) % 1440 } : { off: s.off - 10 }),
+      startUp: () => this.edit(s.id, s.mode === 0 ? { start: (s.start + 10) % 1440 } : { off: s.off + 10 }),
+      durDown: () => this.edit(s.id, { dur: Math.max(5, s.dur - (s.dur > 60 ? 30 : 5)) }),
+      durUp: () => this.edit(s.id, { dur: Math.min(720, s.dur + (s.dur >= 60 ? 30 : 5)) }),
+      remove: () => this.setState({ status: 'Modifiche non ancora salvate', slots: this.state.slots.filter((x) => x.id !== s.id) }),
+      modes: ['Orario', 'Alba', 'Tramonto'].map((l, i) => ({ l, bg: s.mode === i ? '#4fb3ff' : 'transparent', fg: s.mode === i ? '#06213a' : '#eceff1', pick: () => this.edit(s.id, { mode: i }) })),
+      days: L.map((l, i) => ({ l, name: N[i], bg: s.days[i] === '1' ? '#4fb3ff' : 'transparent', fg: s.days[i] === '1' ? '#06213a' : '#aab4bb', pick: () => this.edit(s.id, { days: s.days.slice(0, i) + (s.days[i] === '1' ? '0' : '1') + s.days.slice(i + 1) }) }))
+    }));
+    return {
+      slots,
+      status: this.state.status,
+      add: () => this.setState({ status: 'Modifiche non ancora salvate', slots: [...this.state.slots, { id: Date.now(), kind: 'band', mode: 0, start: 420, off: 0, dur: 15, days: '0000000', on: 1 }] }),
+      addSingle: () => this.setState({ status: 'Modifiche non ancora salvate', slots: [...this.state.slots, { id: Date.now(), kind: 'single', mode: 0, start: 1380, off: 0, dur: 0, days: '0000000', on: 0 }] }),
+      outputs: ['Vialetto', 'Siepe'].map((l, i) => ({ l, bg: this.state.out === i ? '#343b41' : 'transparent', pick: () => this.setState({ out: i }) })),
+      toggleAll: () => this.setState({ all: !this.state.all }),
+      allLabel: this.state.all ? 'Timer attivi' : 'Timer sospesi',
+      allBg: this.state.all ? '#1d2124' : '#ffc857',
+      allFg: this.state.all ? '#eceff1' : '#2a1e00',
+      toggleSafe: () => this.setState({ safe: !this.state.safe }),
+      safeLabel: this.state.safe ? 'Sì' : 'No',
+      safeBg: this.state.safe ? '#4fb3ff' : 'transparent',
+      safeFg: this.state.safe ? '#06213a' : '#eceff1',
+      save: () => this.setState({ status: 'Salvato e riletto dal relè (simulazione)' }),
+      now: () => this.setState({ running: !this.state.running }),
+      nowLabel: this.state.running ? 'Spegni (10 minuti rimasti)' : 'Accendi adesso per 10 minuti'
+    };
+  }
+}
+</script>
+</body>
+</html>

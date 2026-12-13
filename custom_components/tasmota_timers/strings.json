@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Adds the Tasmota Timers card. Relays, names, icons and colours are chosen in each card."
+      }
+    },
+    "abort": {
+      "mqtt_required": "Set up the MQTT integration first.",
+      "single_instance_allowed": "Already configured."
+    }
+  }
+}

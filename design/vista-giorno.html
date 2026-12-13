@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Timer, vista per giorno</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#111315}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="max-width:480px;margin:0 auto;min-height:920px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:10px;background:#111315;color:#eceff1;font-family:system-ui,sans-serif">
+  <h1 style="margin:0;font-size:24px">Timer</h1>
+  <div style="display:flex;padding:3px;border-radius:14px;background:#1d2124">
+    <a href="Main.dc.html" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:14px;background:#343b41">Giorno</a>
+    <a href="Settimana.dc.html" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:14px;background:transparent">Settimana</a>
+  </div>
+  <div style="display:flex;gap:4px">
+    <sc-for list="{{ week }}" as="d" hint-placeholder-count="7"><button aria-label="{{ d.name }}" onClick="{{ d.pick }}" style="flex:1;min-width:0;height:48px;padding:0;border-radius:12px;border:1px solid {{ d.border }};background:{{ d.bg }};color:{{ d.fg }};font-size:14px;font-weight:600">{{ d.l }}</button></sc-for>
+  </div>
+  <div style="font-size:13px;color:#aab4bb">{{ heading }}</div>
+  <sc-for list="{{ zones }}" as="z" hint-placeholder-count="5">
+    <a href="Zona.dc.html" style="display:block;padding:14px;border-radius:16px;background:#1d2124;opacity:{{ z.dim }}">
+      <span style="display:flex;align-items:center;gap:12px">
+        <span style="flex:none;width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:{{ z.tint }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ z.color }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ z.icon }}"></path></svg></span>
+        <span style="flex:1;min-width:0">
+          <span style="display:block;font-size:16px;font-weight:600">{{ z.name }}</span>
+          <span style="display:block;font-size:12px;color:#aab4bb">{{ z.times }}</span>
+        </span>
+      </span>
+      <span style="display:block;position:relative;height:16px;margin-top:10px">
+        <span style="position:absolute;left:0;right:0;top:4px;height:8px;border-radius:4px;background:#2c3237"></span>
+        <sc-for list="{{ z.bands }}" as="b" hint-placeholder-count="2"><span style="position:absolute;top:4px;height:8px;left:{{ b.left }};width:{{ b.width }};min-width:6px;border-radius:4px;background:{{ z.color }}"></span></sc-for>
+        <sc-for list="{{ z.dots }}" as="p" hint-placeholder-count="1"><span style="position:absolute;top:2px;left:{{ p.left }};margin-left:-6px;width:8px;height:8px;border-radius:6px;border:2px solid {{ z.color }};background:{{ p.fill }}"></span></sc-for>
+        <sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;top:0;bottom:0;left:{{ nowLeft }};width:2px;background:#eceff1"></span></sc-if>
+      </span>
+      <span style="display:flex;justify-content:space-between;font-size:10px;color:#8d989f"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></span>
+    </a>
+  </sc-for>
+  <div style="font-size:12px;color:#8d989f;text-align:center">Puntino pieno: accende. Puntino vuoto: spegne. Linea bianca: adesso.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":920}}'>
+class Component extends DCLogic {
+  state = { day: 6 };
+  renderVals() {
+    const ALL = '1111111';
+    const min = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+    const drop = 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z';
+    const bulb = 'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z';
+    const power = 'M12 3v9M6.3 7a8 8 0 1 0 11.4 0';
+    const blue = ['#4fb3ff', '#10293d'], yellow = ['#ffc857', '#3a2c10'], green = ['#6fd39a', '#12301f'];
+    const devices = [
+      { name: 'Prato', c: blue, icon: drop, items: [['09:00', 60, '1010100'], ['17:30', 30, '0000001']] },
+      { name: 'Retro', c: blue, icon: drop, items: [['10:20', 5, '1001001'], ['16:30', 10, '1001001']] },
+      { name: 'Luci giardino', c: yellow, icon: bulb, items: [['17:00', 360, ALL]] },
+      { name: 'Faretti piscina', c: yellow, icon: bulb, items: [['19:00', 'on', '0000110'], ['23:30', 'off', ALL]] },
+      { name: 'Pompa piscina', c: green, icon: power, items: [['10:00', 120, ALL], ['15:00', 120, '0000011']] }
+    ];
+    const pct = (m) => (m / 1440 * 100) + '%';
+    const dayBar = (dev, day) => {
+      const it = dev.items.filter((x) => x[2][day] === '1');
+      return {
+        bands: it.filter((x) => typeof x[1] === 'number').map((x) => ({ left: pct(min(x[0])), width: pct(x[1]) })),
+        dots: it.filter((x) => typeof x[1] !== 'number').map((x) => ({ left: pct(min(x[0])), fill: x[1] === 'on' ? dev.c[0] : '#1d2124' })),
+        list: it
+      };
+    };
+    const day = this.state.day, today = 6, now = 430;
+    const N = ['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'];
+    const dur = (d) => d >= 60 ? (d / 60) + 'h' : d + "'";
+    return {
+      week: ['L','M','M','G','V','S','D'].map((l, i) => ({ l, name: N[i], bg: i === day ? '#4fb3ff' : '#1d2124', fg: i === day ? '#06213a' : '#eceff1', border: i === today ? '#eceff1' : '#3a4147', pick: () => this.setState({ day: i }) })),
+      heading: day === today ? 'Oggi, domenica: cosa succede' : 'Programma di ' + N[day],
+      isToday: day === today,
+      nowLeft: pct(now),
+      zones: devices.map((dev) => {
+        const b = dayBar(dev, day);
+        return { name: dev.name, color: dev.c[0], tint: dev.c[1], icon: dev.icon, bands: b.bands, dots: b.dots,
+          dim: b.list.length ? '1' : '0.5',
+          times: b.list.length ? b.list.map((x) => typeof x[1] === 'number' ? x[0] + ' per ' + dur(x[1]) : (x[1] === 'on' ? 'accende ' : 'spegne ') + x[0]).join(' · ') : 'Niente in programma' };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

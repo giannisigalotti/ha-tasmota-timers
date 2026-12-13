@@ -1,0 +1,14 @@
+{
+  "domain": "tasmota_timers",
+  "name": "Tasmota Timers",
+  "codeowners": ["@giannisigalotti"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "mqtt", "websocket_api"],
+  "documentation": "https://github.com/giannisigalotti/ha-tasmota-timers",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/giannisigalotti/ha-tasmota-timers/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.4.4"
+}
