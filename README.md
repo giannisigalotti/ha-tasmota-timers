@@ -36,8 +36,8 @@ a Tasmota device switches. The timers stay in the relay, so they keep working wh
 ## Installation
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=giannisigalotti&repository=ha-tasmota-timers&category=integration)
 
-1. In HACS open **⋮ → Custom repositories**, add `https://github.com/giannisigalotti/ha-tasmota-timers`
-   with type *Integration*, then download **Tasmota Timers**.
+1. Download it: with the button above, or search for **Tasmota Timers** in the Marketplace
+   (Home Assistant 2026.11 or later) or in HACS (2026.10 or earlier).
 2. Restart Home Assistant.
 3. **Settings → Devices & services → Add integration → Tasmota Timers**. There is nothing to configure.
 4. Edit a dashboard, add the **Tasmota Timers** card and choose the relays.
@@ -95,8 +95,17 @@ which in Tasmota is a query, when a card is opened or refreshed. It writes only 
 Remove the card from your dashboards, then the integration from **Devices & services**, then uninstall it from HACS.
 The timers already in the relays stay where they are.
 
+## Day Bands, or timers in the relay?
+These cards keep the schedule **inside the Tasmota relay**: it runs even when Home Assistant is off, but only for
+Tasmota devices. For anything else (valves, lights, pumps, scripts and scenes of any integration) there is
+[Day Bands](https://github.com/giannisigalotti/ha-daybands), where **Home Assistant does the switching**, so it has to
+be on.
+
 ## Problems and ideas
 Open an [issue](https://github.com/giannisigalotti/ha-tasmota-timers/issues).
+
+## More integrations
+Other Home Assistant integrations by the same author are listed on the [GitHub profile](https://github.com/giannisigalotti).
 
 ## License
 MIT

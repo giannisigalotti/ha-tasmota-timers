@@ -37,8 +37,8 @@ sia comandata da un Tasmota. I timer restano nel relè, quindi funzionano anche 
 ## Installazione
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=giannisigalotti&repository=ha-tasmota-timers&category=integration)
 
-1. In HACS apri **⋮ → Repository personalizzati**, aggiungi `https://github.com/giannisigalotti/ha-tasmota-timers`
-   con tipo *Integrazione*, poi scarica **Tasmota Timers**.
+1. Scaricala: con il pulsante qui sopra, oppure cerca **Tasmota Timers** nel Marketplace
+   (Home Assistant 2026.11 o successivo) o in HACS (2026.10 o precedente).
 2. Riavvia Home Assistant.
 3. **Impostazioni → Dispositivi e servizi → Aggiungi integrazione → Tasmota Timers**. Non c'è nulla da configurare.
 4. Modifica una dashboard, aggiungi la card **Tasmota Timers** e scegli i relè.
@@ -97,8 +97,17 @@ Tasmota è una domanda, quando si apre la card o si preme "rileggi". Scrive solo
 Togli la card dalle dashboard, poi l'integrazione da **Dispositivi e servizi**, poi disinstallala da HACS.
 I timer già scritti nei relè restano dove sono.
 
+## Day Bands, o timer nel relè?
+Queste card tengono la programmazione **dentro il relè Tasmota**: gira anche con Home Assistant spento, ma solo per
+dispositivi Tasmota. Per tutto il resto (valvole, luci, pompe, script e scene di qualunque integrazione) c'è
+[Day Bands](https://github.com/giannisigalotti/ha-daybands), dove **è Home Assistant a commutare**, quindi deve
+essere acceso.
+
 ## Problemi e idee
 Apri una [segnalazione](https://github.com/giannisigalotti/ha-tasmota-timers/issues).
+
+## Altre integrazioni
+Le altre integrazioni per Home Assistant dello stesso autore sono elencate nel [profilo GitHub](https://github.com/giannisigalotti).
 
 ## Licenza
 MIT
